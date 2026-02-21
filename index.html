@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APSS Employee Portal</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #333; min-height: 100vh; }
+
+  /* ---- LOGIN PAGE ---- */
+  .login-page {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+  }
+  .login-box {
+    background: white; border-radius: 16px; padding: 44px 40px;
+    width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .login-logo { text-align: center; margin-bottom: 28px; }
+  .login-logo .company { font-size: 24px; font-weight: 700; color: #1a237e; }
+  .login-logo .tagline { font-size: 13px; color: #888; margin-top: 4px; }
+  .login-logo .icon { font-size: 48px; margin-bottom: 8px; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: #555;
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .form-group input {
+    width: 100%; padding: 12px 14px; border: 1.5px solid #ddd; border-radius: 8px;
+    font-size: 15px; transition: all 0.2s; outline: none;
+  }
+  .form-group input:focus { border-color: #1a237e; box-shadow: 0 0 0 3px #e8eaf6; }
+
+  .btn-login {
+    width: 100%; padding: 13px; background: linear-gradient(135deg, #1a237e, #3949ab);
+    color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; margin-top: 6px;
+  }
+  .btn-login:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,35,126,0.4); }
+  .btn-login:active { transform: none; }
+
+  .login-error {
+    background: #ffebee; color: #c62828; border-left: 4px solid #f44336;
+    padding: 10px 14px; border-radius: 6px; font-size: 13px; margin-top: 14px; display: none;
+  }
+
+  /* ---- PORTAL PAGE ---- */
+  .portal-page { display: none; }
+
+  .portal-header {
+    background: linear-gradient(135deg, #1a237e, #283593);
+    color: white; padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .portal-header .company-name { font-size: 20px; font-weight: 700; }
+  .portal-header .portal-label { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+  .user-info { display: flex; align-items: center; gap: 14px; }
+  .user-avatar {
+    width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700;
+  }
+  .user-name { font-size: 14px; font-weight: 600; }
+  .btn-logout {
+    padding: 7px 16px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+    color: white; border-radius: 6px; font-size: 13px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-logout:hover { background: rgba(255,255,255,0.25); }
+
+  .portal-body { max-width: 900px; margin: 32px auto; padding: 0 24px; }
+
+  .welcome-card {
+    background: white; border-radius: 12px; padding: 24px 28px; margin-bottom: 24px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.08); border-left: 5px solid #1a237e;
+  }
+  .welcome-card h2 { font-size: 20px; color: #1a237e; margin-bottom: 4px; }
+  .welcome-card p { font-size: 14px; color: #666; }
+
+  .card {
+    background: white; border-radius: 12px; padding: 28px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.08); margin-bottom: 24px;
+  }
+  .card h3 { font-size: 15px; color: #1a237e; margin-bottom: 20px;
+    padding-bottom: 10px; border-bottom: 2px solid #e8eaf6; }
+
+  .select-row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+  .sel-group { display: flex; flex-direction: column; gap: 6px; }
+  .sel-group label { font-size: 12px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.4px; }
+  .sel-group select {
+    padding: 10px 14px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 14px;
+    min-width: 160px; outline: none; background: white; cursor: pointer;
+  }
+  .sel-group select:focus { border-color: #1a237e; box-shadow: 0 0 0 3px #e8eaf6; }
+
+  .btn {
+    padding: 10px 22px; border: none; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 600; transition: all 0.2s;
+  }
+  .btn-primary { background: #1a237e; color: white; }
+  .btn-primary:hover { background: #283593; }
+  .btn-print { background: #f57c00; color: white; }
+  .btn-print:hover { background: #ef6c00; }
+
+  .alert { padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-top: 14px; }
+  .alert-info    { background: #e3f2fd; color: #0277bd; border-left: 4px solid #2196f3; }
+  .alert-error   { background: #ffebee; color: #c62828; border-left: 4px solid #f44336; }
+  .alert-success { background: #e8f5e9; color: #2e7d32; border-left: 4px solid #4caf50; }
+
+  .loading { text-align: center; padding: 30px; color: #666; }
+  .spinner { border: 3px solid #f3f3f3; border-top: 3px solid #1a237e; border-radius: 50%;
+    width: 30px; height: 30px; animation: spin 0.8s linear infinite; margin: 0 auto 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---- PAYSLIP ---- */
+  .payslip-wrap { margin-top: 24px; }
+  .payslip-actions { display: flex; gap: 12px; margin-bottom: 16px; align-items: center; }
+  .payslip-actions span { font-size: 13px; color: #666; }
+
+  .payslip {
+    background: white; border: 1px solid #bbb; padding: 30px;
+    max-width: 760px; margin: 0 auto; font-family: Arial, sans-serif; font-size: 12px;
+    border-radius: 4px;
+  }
+  .ps-title  { text-align: center; font-size: 20px; font-weight: bold; color: #1a237e; margin-bottom: 2px; }
+  .ps-sub    { text-align: center; font-size: 13px; font-weight: bold; letter-spacing: 3px; margin-bottom: 16px; }
+  .ps-grid   { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #333; margin-bottom: 14px; }
+  .ps-cell   { padding: 5px 8px; border-bottom: 1px solid #ccc; font-size: 11.5px; }
+  .ps-cell:nth-child(odd) { border-right: 1px solid #ccc; }
+  .ps-cell.full { grid-column: span 2; border-right: none; }
+  .ps-lbl    { font-weight: bold; display: inline-block; min-width: 155px; }
+  .ps-tbl    { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+  .ps-tbl th { background: #1a237e; color: white; padding: 7px 10px; text-align: left; font-size: 12px; }
+  .ps-tbl td { padding: 5px 10px; border-bottom: 1px solid #eee; font-size: 11.5px; }
+  .ps-tbl tfoot td { font-weight: bold; background: #f0f0f0; border-top: 2px solid #333; }
+  .ps-net td { background: #e8f5e9 !important; text-align: center; font-size: 15px;
+    font-weight: bold; color: #2e7d32; padding: 10px !important; }
+  .ps-bank   { border: 1px solid #ccc; padding: 8px 10px; margin-bottom: 10px; font-size: 11px; border-radius: 3px; }
+  .ps-footer { font-size: 10px; color: #666; line-height: 1.7; }
+  .ps-gen    { text-align: center; margin-top: 14px; font-size: 10px; color: #999; }
+
+  /* History table */
+  .history-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 14px; }
+  .history-table th { background: #e8eaf6; padding: 10px; text-align: left; font-weight: 600; color: #1a237e; }
+  .history-table td { padding: 9px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+  .history-table tr:hover td { background: #f5f7ff; cursor: pointer; }
+
+  /* Setup notice */
+  .setup-notice {
+    background: #fff3e0; border: 1px solid #ffb74d; border-radius: 10px;
+    padding: 18px 22px; margin-bottom: 20px; font-size: 13px; color: #e65100;
+  }
+  .setup-notice strong { display: block; margin-bottom: 6px; font-size: 14px; }
+
+  @media print {
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div class="login-page" id="loginPage">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon">🏢</div>
+      <div class="company">APSS and Co</div>
+      <div class="tagline">Employee Self-Service Portal</div>
+    </div>
+
+    <div id="setupNotice" class="setup-notice" style="display:none">
+      <strong>⚙️ First-time Setup Required</strong>
+      Enter your Apps Script Web App URL below to connect to Google Sheets.
+      <div style="margin-top:10px">
+        <input type="text" id="setupUrl" placeholder="https://script.google.com/macros/s/…/exec"
+          style="width:100%;padding:9px 12px;border:1px solid #ffb74d;border-radius:6px;font-size:13px;margin-bottom:8px" />
+        <button onclick="savePortalConfig()" style="padding:8px 18px;background:#e65100;color:white;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer">
+          💾 Save URL
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>User ID (Employee Name)</label>
+      <input type="text" id="loginUser" placeholder="e.g. Rajat Maloo" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter') doLogin()" />
+    </div>
+    <button class="btn-login" onclick="doLogin()" id="loginBtn">🔐 Login</button>
+    <div class="login-error" id="loginError"></div>
+
+    <div style="text-align:center;margin-top:22px">
+      <button onclick="toggleSetup()" style="background:none;border:none;font-size:12px;color:#aaa;cursor:pointer;text-decoration:underline">
+        ⚙️ Configure Script URL
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PORTAL PAGE ===== -->
+<div class="portal-page" id="portalPage">
+
+  <div class="portal-header">
+    <div>
+      <div class="company-name">🏢 APSS and Co</div>
+      <div class="portal-label">Employee Self-Service Portal</div>
+    </div>
+    <div class="user-info">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <div>
+        <div class="user-name" id="userName">—</div>
+        <div style="font-size:11px;opacity:0.7">Employee</div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="portal-body">
+
+    <div class="welcome-card">
+      <h2 id="welcomeMsg">Welcome!</h2>
+      <p>Select a month below to view and download your payslip.</p>
+    </div>
+
+    <!-- Month selector -->
+    <div class="card">
+      <h3>📄 Generate My Payslip</h3>
+      <div class="select-row">
+        <div class="sel-group">
+          <label>Select Month</label>
+          <select id="portalMonth">
+            <option value="">-- Select Month --</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="generateMyPayslip()">🔢 Generate Payslip</button>
+      </div>
+      <div id="portalAlert"></div>
+
+      <div id="portalLoading" class="loading" style="display:none">
+        <div class="spinner"></div>Loading your payslip…
+      </div>
+
+      <!-- Payslip output -->
+      <div class="payslip-wrap" id="payslipWrap" style="display:none">
+        <div class="payslip-actions">
+          <button class="btn btn-print" onclick="printPayslip()">🖨️ Print / Save PDF</button>
+          <span>Tip: Use "Save as PDF" in the print dialog to download</span>
+        </div>
+        <div class="payslip" id="payslipOutput"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Print area -->
+<div id="printArea" style="display:none"></div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const PORTAL_KEY = 'apss_portal_url';
+let scriptUrl = '';
+let currentEmployee = '';
+
+function init() {
+  scriptUrl = localStorage.getItem(PORTAL_KEY) || '';
+  if (!scriptUrl) document.getElementById('setupNotice').style.display = 'block';
+}
+
+function toggleSetup() {
+  const n = document.getElementById('setupNotice');
+  n.style.display = n.style.display === 'none' ? 'block' : 'none';
+}
+
+function savePortalConfig() {
+  const url = document.getElementById('setupUrl').value.trim();
+  if (!url) { alert('Paste the URL first.'); return; }
+  scriptUrl = url;
+  localStorage.setItem(PORTAL_KEY, url);
+  document.getElementById('setupNotice').style.display = 'none';
+  alert('✅ URL saved! You can now log in.');
+}
+
+// ============================================================
+// API
+// ============================================================
+async function callScript(action, payload = {}) {
+  if (!scriptUrl) {
+    showSetupError();
+    return null;
+  }
+  try {
+    const res = await fetch(scriptUrl + '?' + new URLSearchParams({ action, ...payload }));
+    return await res.json();
+  } catch (e) {
+    return { success: false, message: 'Network error: ' + e.message };
+  }
+}
+
+function showSetupError() {
+  document.getElementById('loginError').style.display = 'block';
+  document.getElementById('loginError').textContent = '⚠️ Script URL not configured. Click "Configure Script URL" below.';
+  document.getElementById('setupNotice').style.display = 'block';
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+async function doLogin() {
+  const userId = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value.trim();
+  const errEl = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+
+  errEl.style.display = 'none';
+  if (!userId || !password) {
+    errEl.textContent = 'Please enter User ID and Password.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.textContent = '⏳ Logging in…';
+  btn.disabled = true;
+
+  const data = await callScript('loginEmployee', { userId, password });
+
+  btn.textContent = '🔐 Login';
+  btn.disabled = false;
+
+  if (!data) return;
+
+  if (data.success) {
+    currentEmployee = data.employeeName;
+    enterPortal();
+  } else {
+    errEl.textContent = '❌ ' + (data.message || 'Invalid credentials.');
+    errEl.style.display = 'block';
+  }
+}
+
+function doLogout() {
+  currentEmployee = '';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('portalPage').style.display = 'none';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+  document.getElementById('payslipWrap').style.display = 'none';
+  document.getElementById('portalAlert').innerHTML = '';
+}
+
+async function enterPortal() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('portalPage').style.display = 'block';
+
+  document.getElementById('userName').textContent = currentEmployee;
+  document.getElementById('userAvatar').textContent = currentEmployee.charAt(0).toUpperCase();
+  document.getElementById('welcomeMsg').textContent = 'Welcome, ' + currentEmployee.split(' ')[0] + '! 👋';
+
+  // Load available months for this employee
+  await loadMyMonths();
+}
+
+async function loadMyMonths() {
+  const data = await callScript('getEmployeeMonths', { employee: currentEmployee });
+  const sel = document.getElementById('portalMonth');
+  sel.innerHTML = '<option value="">-- Select Month --</option>';
+  if (data?.months?.length) {
+    data.months.forEach(m => sel.innerHTML += `<option value="${m}">${m}</option>`);
+  } else {
+    sel.innerHTML = '<option value="">No payslip data available yet</option>';
+  }
+  document.getElementById('payslipWrap').style.display = 'none';
+  document.getElementById('portalAlert').innerHTML = '';
+}
+
+// ============================================================
+// PAYSLIP GENERATION
+// ============================================================
+async function generateMyPayslip() {
+  const month = document.getElementById('portalMonth').value;
+  if (!month) {
+    showPortalAlert('Please select a month.', 'error');
+    return;
+  }
+
+  document.getElementById('payslipWrap').style.display = 'none';
+  document.getElementById('portalLoading').style.display = 'block';
+  document.getElementById('portalAlert').innerHTML = '';
+
+  const data = await callScript('getEmployeeData', { employee: currentEmployee, mmyy: month });
+  document.getElementById('portalLoading').style.display = 'none';
+
+  if (!data?.success) {
+    showPortalAlert(data?.message || 'Could not load payslip data.', 'error');
+    return;
+  }
+
+  renderPayslip(data, month);
+}
+
+function renderPayslip(d, month) {
+  // Calculations — same formulas as admin portal
+  const grossRem  = parseFloat(d.remuneration) || 0;
+  const retMaster = parseFloat(d.retentionBonus) || 0;
+  const avail     = parseFloat(d.availableHours) || 0;
+  const actual    = parseFloat(d.actualHours) || 0;
+  const night     = parseFloat(d.nightHours) || 0;
+
+  const baseRem     = grossRem - retMaster;
+  const basicSalary = avail > 0 ? Math.min(actual * baseRem / avail, baseRem) : baseRem;
+  const otBonus     = avail > 0
+    ? Math.max(actual - avail, 0) * (grossRem / avail) * 1.2
+      + night * (grossRem / avail) * 0.2
+    : 0;
+  const retentionEarnings = retMaster;
+  const perfBonus   = parseFloat(d.perfBonus) || 0;
+  const leaveAmt    = parseFloat(d.leaveAmt) || 0;
+  const salAdvance  = parseFloat(d.salAdvance) || 0;
+
+  const retDeduction  = baseRem > 0 ? retMaster * basicSalary / baseRem : 0;
+  const addRetention  = parseFloat(d.addRetention) || 0;
+  const advancePaid   = parseFloat(d.advancePaid) || 0;
+  const perfCash      = parseFloat(d.perfCash) || 0;
+
+  const totalEarnings   = basicSalary + otBonus + retentionEarnings + perfBonus + leaveAmt + salAdvance;
+  const totalDeductions = retDeduction + addRetention + advancePaid + perfCash;
+  const netPay          = totalEarnings - totalDeductions;
+
+  const html = `
+  <div class="ps-title">APSS and Co</div>
+  <div class="ps-sub">P A Y S L I P</div>
+
+  <div class="ps-grid">
+    <div class="ps-cell"><span class="ps-lbl">Company Name</span>APSS and Co</div>
+    <div class="ps-cell"><span class="ps-lbl">Month</span>${month}</div>
+    <div class="ps-cell"><span class="ps-lbl">Employee Name</span>${currentEmployee}</div>
+    <div class="ps-cell"><span class="ps-lbl">Working Days</span>${d.workingDays||0}</div>
+    <div class="ps-cell"><span class="ps-lbl">Designation</span>${d.designation||''}</div>
+    <div class="ps-cell"><span class="ps-lbl">Night Hours worked</span>${actual > 0 ? night : 0}</div>
+    <div class="ps-cell"><span class="ps-lbl">Date of Joining</span>${d.doj||''}</div>
+    <div class="ps-cell"><span class="ps-lbl">Available Hours</span>${avail}</div>
+    <div class="ps-cell"><span class="ps-lbl">PAN</span>${d.pan||''}</div>
+    <div class="ps-cell"><span class="ps-lbl">Leave Encashment Hours</span>${d.leaveHours||0}</div>
+    <div class="ps-cell"><span class="ps-lbl">Adhaar</span>${d.aadhaar||''}</div>
+    <div class="ps-cell"><span class="ps-lbl">Monthly Remuneration</span>${fmt(grossRem)}</div>
+    <div class="ps-cell"><span class="ps-lbl">Email</span>${d.email||''}</div>
+    <div class="ps-cell"><span class="ps-lbl">Retention Bonus</span>${fmt(retMaster)}</div>
+    <div class="ps-cell"><span class="ps-lbl">Mobile No.</span>${d.mobile||''}</div>
+    <div class="ps-cell"><span class="ps-lbl">Hours (excluding break)</span>${actual}</div>
+    <div class="ps-cell full"><span class="ps-lbl">Address</span>${d.address||''}</div>
+  </div>
+
+  <table class="ps-tbl">
+    <thead>
+      <tr>
+        <th style="width:42%">Earnings</th>
+        <th style="width:12%;text-align:right"></th>
+        <th style="width:34%">Deduction</th>
+        <th style="width:12%;text-align:right"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Basic Salary</td>              <td style="text-align:right">${fmt(basicSalary)}</td>       <td>Retention Bonus</td>              <td style="text-align:right">${fmt(retDeduction)}</td></tr>
+      <tr><td>Overtime and Night Bonus</td>  <td style="text-align:right">${fmt(otBonus)}</td>           <td>Additional Retention</td>         <td style="text-align:right">${fmt(addRetention)}</td></tr>
+      <tr><td>Retention Bonus*</td>          <td style="text-align:right">${fmt(retentionEarnings)}</td> <td>Advance Already Paid</td>         <td style="text-align:right">${fmt(advancePaid)}</td></tr>
+      <tr><td>Performance Bonus*</td>        <td style="text-align:right">${fmt(perfBonus)}</td>         <td>Performance Bonus Paid (Cash)</td><td style="text-align:right">${fmt(perfCash)}</td></tr>
+      <tr><td>Leave Encashment**</td>        <td style="text-align:right">${fmt(leaveAmt)}</td>          <td></td><td></td></tr>
+      <tr><td>Salary Advance</td>            <td style="text-align:right">${fmt(salAdvance)}</td>        <td></td><td></td></tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>Total Earnings</td><td style="text-align:right">${fmt(totalEarnings)}</td>
+        <td>Total Deductions</td><td style="text-align:right">${fmt(totalDeductions)}</td>
+      </tr>
+      <tr class="ps-net"><td colspan="4">Net Pay &nbsp; ₹ ${fmt(netPay)}</td></tr>
+      <tr><td>${fmt(totalEarnings)}</td><td></td><td>${fmt(totalEarnings)}</td><td></td></tr>
+    </tfoot>
+  </table>
+
+  <div class="ps-bank">
+    <strong>Bank Name:</strong> ${d.bank||''} &nbsp;|&nbsp;
+    <strong>Account No:</strong> ${d.account||''} &nbsp;|&nbsp;
+    <strong>IFSC:</strong> ${d.ifsc||''}
+  </div>
+  <div class="ps-footer">
+    * Performance Bonus / Retention Payout shall be payable as applicable to the eligible candidates only.<br>
+    ** Leave Encashment is based on the proportionated to the hours worked during the year.
+  </div>
+  <div class="ps-gen">This is computer generated document, thus signature is not required</div>`;
+
+  document.getElementById('payslipOutput').innerHTML = html;
+  document.getElementById('payslipWrap').style.display = 'block';
+  document.getElementById('payslipWrap').scrollIntoView({ behavior: 'smooth' });
+}
+
+function printPayslip() {
+  const styles = Array.from(document.querySelectorAll('style'))
+    .map(s => `<style>${s.innerHTML}</style>`).join('');
+  const content = document.getElementById('payslipOutput').innerHTML;
+  document.getElementById('printArea').innerHTML = styles +
+    `<div class="payslip" style="border:none;max-width:100%;padding:20px">${content}</div>`;
+  document.getElementById('printArea').style.display = 'block';
+  window.print();
+  setTimeout(() => {
+    document.getElementById('printArea').style.display = 'none';
+    document.getElementById('printArea').innerHTML = '';
+  }, 1000);
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function fmt(n) {
+  return (parseFloat(n) || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function showPortalAlert(msg, type) {
+  const cls = { error:'alert-error', success:'alert-success', info:'alert-info' }[type] || 'alert-info';
+  document.getElementById('portalAlert').innerHTML = `<div class="alert ${cls}">${msg}</div>`;
+  setTimeout(() => { document.getElementById('portalAlert').innerHTML = ''; }, 5000);
+}
+
+init();
+</script>
+</body>
+</html>
